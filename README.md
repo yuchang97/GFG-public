@@ -80,11 +80,11 @@ Each `.h5ad` must contain `spliced` and `unspliced` layers and a cluster annotat
 ## Citation
 
 ```bibtex
-@article{gfg2025,
-  title   = {Geometric Flow Grounding: A Unified Manifold Decoupling Framework for Dynamics Discovery and Verification},
-  author  = {TODO},
-  journal = {TODO},
-  year    = {2025},
+@inproceedings{gfg2026icml,
+  title     = {Geometric Flow Grounding: A Unified Manifold Decoupling Framework for Dynamics Discovery and Verification},
+  author    = {TODO},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  year      = {2026},
 }
 ```
 
