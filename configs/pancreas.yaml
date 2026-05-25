@@ -1,0 +1,29 @@
+dataset:
+  name: "Pancreas"
+  data_path: "./data"
+  n_top_genes: 2000
+  n_neighbors: 20
+
+model:
+  gene_dim: 8
+  codebook_size: 32
+  hidden_layers: [256, 512, 512, 256]
+
+training:
+  seed: 42
+  num_epochs: 10
+  batch_size: 128
+  learning_rate: 0.001
+  device: "cuda:0"
+
+  loss_weights:
+    loss_ode: 20
+    loss_s: 2.5
+    loss_u: 7.5
+    loss_smooth: 300
+    loss_align: 300
+
+output:
+  save_dir: "./results/pancreas"
+  save_model: true
+  draw: true
