@@ -18,6 +18,7 @@ __pycache__/
 # Large user-provided data & model weights (not distributed with the repo)
 /data/                        # video frames + extracted features (Step 1)
 /checkpoint/                  # Stable Diffusion v1.5 weights directory
+data/
 
 # NOTE: source directories (feature_extraction/, fusion/, train_mmd/, models/,
 # utils/) and the small distributed dMMD weights in checkpoints/ are tracked.
