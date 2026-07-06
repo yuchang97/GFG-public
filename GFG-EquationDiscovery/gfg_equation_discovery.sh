@@ -1,0 +1,1 @@
+python equation_discovery_vq_camera.py

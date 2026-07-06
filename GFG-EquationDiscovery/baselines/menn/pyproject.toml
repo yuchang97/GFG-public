@@ -1,0 +1,39 @@
+[project]
+name = "menn-env"
+version = "0.1.0"
+requires-python = "==3.10.12"
+dependencies = [
+  "anndata==0.11.4",
+  "matplotlib==3.10.6",
+  "numpy==2.1.2",
+  "pandas==2.3.2",
+  "pysindy==2.0.0",
+  "scanpy==1.11.4",
+  "scikit-learn==1.7.2",
+  "scipy==1.15.3",
+  "torch==2.8.0",
+  "torchvision==0.23.0",
+  "torch-scatter",
+  "torchdiffeq==0.2.5",
+  "torch-optimizer==0.3.0",
+  "pytorch-ranger==0.1.1",
+  "tqdm==4.67.1",
+  "ipdb",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cu126", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+  { index = "pytorch-cu126", marker = "sys_platform == 'linux'" },
+]
+torch-scatter = { url = "https://data.pyg.org/whl/torch-2.8.0%2Bcu126/torch_scatter-2.1.2%2Bpt28cu126-cp310-cp310-linux_x86_64.whl" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
