@@ -1,0 +1,23 @@
+# ==== 特征导出 (feature_extraction/) ====
+torch>=2.1.0
+torchvision
+diffusers>=0.24.0
+transformers
+accelerate
+pillow
+opencv-python-headless
+
+# ==== dMMD 训练 + 融合 (train_single/, fusion/) ====
+timm
+einops
+numpy
+pandas
+scikit-learn
+scipy
+pyyaml
+tqdm
+tabulate
+tensorboard
+matplotlib
+seaborn
+loguru

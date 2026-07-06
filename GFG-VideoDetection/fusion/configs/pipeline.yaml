@@ -1,0 +1,98 @@
+# ============================================================================
+# Combined pipeline config (paper Case 3, Step 4) — one file, one command:
+#   python fusion/run_pipeline.py --config fusion/configs/pipeline.yaml
+#
+# Sections:
+#   nsg:      score the NSG-VD velocity stream       -> fusion/scores_test/nsg_*.npz
+#   kinetic:  score the GFG kinetic stream           -> fusion/scores_test/gfg_*.npz
+#   fusion:   join + z-score + equal-weight fuse + report metrics
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# NSG-VD velocity stream (official Pika-trained discriminator)
+# ---------------------------------------------------------------------------
+nsg:
+  ckpt_path: "./checkpoints/nsg_vd_pika.pth"
+  data_root: "./data/nsg_velocity"              # user-provided: NSG-VD velocity feature root
+  layout: "nsg"                                  # <root>/<label>/<gen>/<mode>/input/nsg_<id>.npy
+  mode: "test"
+  output_dir: "./fusion/scores_test"
+  tag: "nsg"
+  generators:
+    fake: ["Crafter", "Gen2", "HotShot", "Lavie", "ModelScope",
+           "MoonValley", "MorphStudio", "Show_1", "Sora", "WildScrape"]
+    real: ["MSR-VTT"]
+  real_slice: null
+  fake_max_per_group: 500    # aligns with kinetic side (Sora has only 51, taken in full)
+  ref:
+    real: ["MSR-VTT"]
+    mode: "val"
+    slice: [0, 100]
+  preprocess:
+    t_len: 8
+    resolution: [224, 224]
+    filter_frames: false
+    first_last_scale: 100.0
+    scale_frames: "both"
+    normalize: false          # NSG-VD does not L2-normalize
+    in_chans: 3
+  model:
+    feature_dim: 300
+    in_chans: 3
+    sigma: 1000.0
+    sigma0: 0.1
+    epsilon: 10.0
+    is_smooth: true
+    img_size: 224
+
+# ---------------------------------------------------------------------------
+# GFG kinetic stream (our trained discriminator, train_mmd/ output)
+# ---------------------------------------------------------------------------
+kinetic:
+  ckpt_path: "./checkpoints/gfg_kinetic_mmd.pth"
+  data_root: "./data/kinetic_feature"           # user-provided: Step 1 output (F_kin)
+  layout: "score2"                               # <root>/<label>/<gen>/<mode>/<id>.npy
+  mode: "test"
+  output_dir: "./fusion/scores_test"
+  tag: "gfg"
+  generators:
+    fake: ["Crafter", "Gen2", "HotShot", "Lavie", "ModelScope",
+           "MoonValley", "MorphStudio", "Show_1", "Sora", "WildScrape"]
+    real: ["MSR-VTT"]
+  real_slice: null
+  fake_max_per_group: 500
+  ref:
+    real: ["MSR-VTT"]
+    mode: "val"
+    slice: [0, 100]
+  preprocess:
+    t_len: 6
+    resolution: [224, 224]
+    filter_frames: false
+    first_last_scale: 1.0
+    normalize: true
+    norm_mode: "log_robust"   # long-tail robust normalization used at training time
+    clip: 5.0
+    in_chans: 3
+  model:
+    feature_dim: 512
+    in_chans: 3
+    sigma: 50.0
+    sigma0: 0.1
+    epsilon: 5.0
+    is_smooth: true
+    img_size: 224
+
+# ---------------------------------------------------------------------------
+# Score-level fusion + evaluation (reads the two scores_test dirs above)
+# Headline "GFG + NSG-VD" = equal-weight (alpha=0.5) z-score fusion; all gens evaluated.
+# ---------------------------------------------------------------------------
+fusion:
+  nsg_scores_dir: "./fusion/scores_test"
+  kinetic_scores_dir: "./fusion/scores_test"
+  nsg_tag: "nsg"
+  kinetic_tag: "gfg"
+  real_generator: "MSR-VTT"
+  fake_generators: ["Crafter", "Gen2", "HotShot", "Lavie", "ModelScope",
+                    "MoonValley", "MorphStudio", "Show_1", "Sora", "WildScrape"]
+  output_dir: "./fusion/results_test"

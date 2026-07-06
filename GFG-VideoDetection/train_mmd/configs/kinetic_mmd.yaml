@@ -1,0 +1,66 @@
+data:
+  data_root: "./data/kinetic_feature"                    # Step 1 output: GFG kinetic feature F_kin
+  log_dir: "./train_mmd/logs"
+  ckpt_save_path: "./train_mmd/checkpoints/best.pth"
+
+  subdir: ""
+  glob_pattern: "*.npy"
+
+  train:
+    fake:
+      - "Pika"
+    real:
+      - "Kinetics-400"
+    real_start_idx: 0
+
+  val:
+    fake:
+      - "Crafter"
+      - "Gen2"
+      - "HotShot"
+      - "Lavie"
+      - "ModelScope"
+      - "MoonValley"
+      - "MorphStudio"
+      - "Show_1"
+      - "WildScrape"
+    real:
+      - "MSR-VTT"
+    real_slice: [100, 200]
+    load_len: 100
+
+  ref:
+    real:
+      - "MSR-VTT"
+    mode: "val"
+    slice: [0, 100]
+    load_len: 100
+
+preprocess:
+  t_len: 6
+  resolution: [224, 224]
+  filter_frames: false
+  first_last_scale: 1.0     # kinetic feature: no first/last-frame *100 (unlike NSG velocity)
+  norm_mode: "log_robust"   # key: sign*log1p + median/MAD robust standardize (replaces L2)
+  clip: 5.0
+
+model:
+  feature_dim: 512          # discriminator embedding width
+  in_chans: 3
+  sigma: 50.0               # RBF bandwidth matched to ~O(1) normalized features
+  sigma0: 0.1
+  epsilon: 5.0
+  is_smooth: true
+  is_yy_zero: false
+
+train:
+  batch_size: 64
+  lr: 0.0002                # paired with cosine annealing
+  weight_decay: 0.01
+  optimizer: "adamw"
+  epochs: 200
+  seed: 42
+  amp: false
+  scheduler:
+    name: "cosine"
+    eta_min: 0.000002
